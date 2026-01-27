@@ -54,6 +54,10 @@ class UltramanEntityRenderer(context: EntityRendererProvider.Context) : EntityRe
                     ModelLoaderFactory.create().loadModelAsFuture(result.model!!).thenAccept { s ->
                         scene = s
                         scene?.increaseReferenceCount()
+                    }.exceptionally { e ->
+                        e.printStackTrace()
+                        loading = false
+                        null
                     }
                 }
             } catch (e: Exception) {

@@ -38,10 +38,15 @@ abstract class ArmorStandFabric : ArmorStand, ModInitializer {
                 .build(ULTRAMAN_KEY)
         )
 
+        val ULTRAMAN_SPAWN_EGG_KEY = ResourceKey.create(
+            BuiltInRegistries.ITEM.key(),
+            ResourceLocation.fromNamespaceAndPath("armorstand", "ultraman_spawn_egg")
+        )
+
         val ULTRAMAN_SPAWN_EGG = Registry.register(
             BuiltInRegistries.ITEM,
-            ResourceLocation.fromNamespaceAndPath("armorstand", "ultraman_spawn_egg"),
-            SpawnEggItem(ULTRAMAN_ENTITY, Item.Properties())
+            ULTRAMAN_SPAWN_EGG_KEY,
+            SpawnEggItem(ULTRAMAN_ENTITY, Item.Properties().setId(ULTRAMAN_SPAWN_EGG_KEY))
         )
     }
 
