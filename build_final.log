@@ -1,0 +1,30 @@
+Computing main repo mapping:
+Loading:
+Loading: 0 packages loaded
+Analyzing: target //armorstand:mod_fabric (0 packages loaded, 0 targets configured)
+Analyzing: target //armorstand:mod_fabric (0 packages loaded, 0 targets configured)
+
+INFO: Analyzed target //armorstand:mod_fabric (0 packages loaded, 0 targets configured).
+[1 / 9] KotlinCompile //armorstand/fabric_main:fabric_main_unmapped { kt: 4, java: 0, srcjars: 0 } for k8; 1s worker
+INFO: From KotlinCompile //armorstand/fabric_main:fabric_main_unmapped { kt: 4, java: 0, srcjars: 0 } for k8:
+armorstand/fabric_main/kotlin/top/fifthlight/armorstand/entity/ai/SpaciumBeamGoal.kt:57:28: warning: 'fun hurt(damageSource: DamageSource!, amount: Float): Unit' is deprecated. Deprecated in Java.
+                    target.hurt(mob.damageSources().mobAttack(mob), 5.0f)
+                           ^^^^
+armorstand/fabric_main/kotlin/top/fifthlight/armorstand/entity/ai/SpaciumBeamGoal.kt:57:28: warning: 'fun hurt(damageSource: DamageSource!, amount: Float): Unit' is deprecated. Deprecated in Java.
+                    target.hurt(mob.damageSources().mobAttack(mob), 5.0f)
+                           ^^^^
+[2 / 9] [Prepa] Merging Kotlin output jar //armorstand/fabric_main:fabric_main_unmapped (Abi) from 1 inputs
+[3 / 9] KotlinKapt //armorstand/fabric_client:fabric_unmapped { kt: 5, java: 0, srcjars: 0 } for k8; 1s worker
+[4 / 9] [Prepa] KotlinCompile //armorstand/fabric_client:fabric_unmapped { kt: 5, java: 0, srcjars: 0 } for k8
+[4 / 9] KotlinCompile //armorstand/fabric_client:fabric_unmapped { kt: 5, java: 0, srcjars: 0 } for k8; 1s worker
+[5 / 9] Building armorstand/fabric_client/fabric_unmapped-java.jar (1 source jar) and running annotation processors (ActualAnnotationProcessor); 0s multiplex-worker
+[6 / 9] [Prepa] Merging JAR fabric_unmapped_merged
+[7 / 9] Remapping mod_fabric_merged - fabric_unmapped_merged.jar; 0s multiplex-worker
+[8 / 9] [Prepa] Create jij JAR mod_fabric
+[8 / 9] Create jij JAR mod_fabric; 1s linux-sandbox
+INFO: Found 1 target...
+Target //armorstand:mod_fabric up-to-date:
+  bazel-bin/armorstand/mod_fabric.jar
+INFO: Elapsed time: 24.797s, Critical Path: 21.00s
+INFO: 9 processes: 1 internal, 2 linux-sandbox, 6 worker.
+INFO: Build completed successfully, 9 total actions

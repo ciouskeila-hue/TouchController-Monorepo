@@ -8,6 +8,7 @@ import net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents
 import net.fabricmc.fabric.api.client.keybinding.v1.KeyBindingHelper
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents
 import net.fabricmc.fabric.api.client.networking.v1.ClientPlayNetworking
+import net.fabricmc.fabric.api.client.rendering.v1.EntityRendererRegistry
 import net.fabricmc.fabric.api.client.rendering.v1.WorldRenderEvents
 import top.fifthlight.armorstand.ArmorStandClient.Companion.animationKeyBinding
 import top.fifthlight.armorstand.ArmorStandClient.Companion.configKeyBinding
@@ -23,6 +24,7 @@ import top.fifthlight.armorstand.state.ModelInstanceManager
 import top.fifthlight.armorstand.state.NetworkModelSyncer
 import top.fifthlight.armorstand.ui.screen.AnimationScreen
 import top.fifthlight.armorstand.ui.screen.ConfigScreen
+import top.fifthlight.armorstand.client.renderer.UltramanEntityRenderer
 import top.fifthlight.armorstand.ui.screen.ModelSwitchScreen
 import top.fifthlight.armorstand.util.BlockableEventLoopDispatcher
 import top.fifthlight.armorstand.util.RendererManager
@@ -45,6 +47,7 @@ object ArmorStandFabricClient : ArmorStandFabric(), ArmorStandClient, ClientModI
 
     override fun onInitializeClient() {
         super.onInitialize()
+        EntityRendererRegistry.register(ArmorStandFabric.ULTRAMAN_ENTITY, ::UltramanEntityRenderer)
         ArmorStandClient.instance = this
 
         if (System.getProperty("armorstand.debug") == "true") {
