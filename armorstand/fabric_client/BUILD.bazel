@@ -56,7 +56,7 @@ kt_merge_library(
         "//armorstand/main:main_resources",
         "//armorstand/client:client_resources",
     ],
-    resource_strip_prefix = "armorstand/fabric/resources",
+    resource_strip_prefix = "armorstand/fabric_client/resources",
     resources = glob(
         include = ["resources/**"],
         allow_empty = True,

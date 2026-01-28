@@ -86,7 +86,11 @@ class UltramanEntityRenderer(context: EntityRendererProvider.Context) : EntityRe
         state.modelInstance = instance
     }
 
-    fun getTextureLocationX(state: UltramanRenderState): ResourceLocation {
+    // In 1.21.2+ / 1.21.8, getTextureLocation is often part of state or EntityRenderer
+    // But based on previous logs, I need to check if I am implementing the right method.
+    // EntityRenderer<T, S> usually requires getTextureLocation(S state).
+    // Let's implement it correctly.
+    fun getTextureLocation(state: UltramanRenderState): ResourceLocation {
         return ResourceLocation.fromNamespaceAndPath("armorstand", "ultraman")
     }
 
