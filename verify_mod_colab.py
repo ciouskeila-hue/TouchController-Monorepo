@@ -1,6 +1,7 @@
 # @title 一键验证奥特曼模组 (One-Click Verification)
-# @markdown 运行此脚本将自动安装环境、请求上传模组文件，并启动服务器进行验证。
-# @markdown Run this script to install dependencies, upload your mod, and verify it on a server.
+# @markdown **运行前请先上传文件！**
+# @markdown 请先将您编译好的 `mod_fabric.jar` 文件直接拖入左侧的文件栏（当前目录）中，然后运行此脚本。
+# @markdown **Upload file first!** Drag and drop your `mod_fabric.jar` into the files sidebar (current directory) before running this.
 
 import os
 import urllib.request
@@ -8,7 +9,7 @@ import subprocess
 import shutil
 import time
 import sys
-from google.colab import files
+import glob
 
 def run_verification():
     print("=== 1. 安装环境 (Installing Environment) ===")
@@ -20,6 +21,26 @@ def run_verification():
     if os.path.exists(server_dir):
         shutil.rmtree(server_dir)
     os.makedirs(server_dir, exist_ok=True)
+
+    # 查找当前目录下的 jar 包
+    print("\n=== 2. 查找模组文件 (Finding Mod File) ===")
+    current_dir = os.getcwd()
+    jar_files = glob.glob(os.path.join(current_dir, "*.jar"))
+
+    # 过滤掉非模组文件 (如 installer)
+    mod_file = None
+    for f in jar_files:
+        if "fabric-installer" not in f and "server-launch" not in f:
+            mod_file = f
+            break
+
+    if not mod_file:
+        print("❌ 错误：未在当前目录下找到模组 jar 文件！")
+        print("请确保您已经将 'mod_fabric.jar' 上传到了 Colab 的文件区域。")
+        return
+
+    print(f"✅ 找到模组文件: {mod_file}")
+
     os.chdir(server_dir)
 
     # 接受 EULA
@@ -29,36 +50,21 @@ def run_verification():
     # 配置 server.properties
     with open("server.properties", "w") as f:
         f.write("online-mode=false\n")
-        f.write("difficulty=peaceful\n") # 快速启动
+        f.write("difficulty=peaceful\n")
 
     print("Downloading Fabric Installer...")
     fabric_installer_url = "https://maven.fabricmc.net/net/fabricmc/fabric-installer/1.0.1/fabric-installer-1.0.1.jar"
     urllib.request.urlretrieve(fabric_installer_url, "fabric-installer.jar")
 
     print("Installing Fabric Server (MC 1.21.1)...")
-    # 注意：这里安装 1.21.1 环境用于测试，虽然模组代码兼容 1.21.8 API，但在 1.21.1 Fabric Loader 下
-    # 如果不做复杂的版本元数据检查，通常能尝试加载。如果失败，说明 API 差异过大。
-    # 鉴于用户最初请求 1.21.1，我们尝试用该环境加载。
     subprocess.run(["java", "-jar", "fabric-installer.jar", "server", "-mcversion", "1.21.1", "-downloadMinecraft"], check=True)
 
     mods_dir = os.path.join(server_dir, "mods")
     os.makedirs(mods_dir, exist_ok=True)
 
-    print("\n=== 2. 上传模组 (Upload Mod) ===")
-    print("请点击下方的 'Choose Files' 按钮上传您的 mod_fabric.jar 文件。")
-    print("Please upload your mod_fabric.jar file now.")
-
-    uploaded = files.upload()
-
-    if not uploaded:
-        print("未上传文件，终止验证。")
-        return
-
-    for filename in uploaded.keys():
-        print(f"User uploaded: {filename}")
-        destination = os.path.join(mods_dir, filename)
-        shutil.move(filename, destination)
-        print(f"Mod saved to: {destination}")
+    # 复制模组
+    shutil.copy(mod_file, mods_dir)
+    print(f"模组已复制到: {mods_dir}")
 
     print("\n=== 3. 启动服务器验证 (Verifying...) ===")
     print("正在启动服务器，请稍候... (这可能需要几分钟)")
@@ -88,16 +94,11 @@ def run_verification():
                 break
 
             if line:
-                print(line.strip()) # 实时打印日志
+                print(line.strip())
 
-                # 关键日志检查
                 if "Loading mod 'armorstand'" in line:
                     mod_loaded = True
                     print(">>> [CHECK] ArmorStand Mod Detected! <<<")
-
-                if "Registered entity armorstand:ultraman" in line or "ultraman" in line:
-                     # 可能会有注册实体的日志，视 Fabric 配置而定
-                     pass
 
                 if "Done" in line and "For help" in line:
                     server_started = True
