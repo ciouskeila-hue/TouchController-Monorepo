@@ -123,10 +123,9 @@ maven.install(
     fetch_sources = True,
     lock_file = "//:maven_install.json",
     repositories = [
-        "https://repo1.maven.org/maven2",
+        "https://repo.maven.apache.org/maven2",
         "https://maven.google.com/",
         "https://maven.fabricmc.net/",
-        "https://maven.neoforged.net/releases",
     ],
 )
 use_repo(maven, "maven")
