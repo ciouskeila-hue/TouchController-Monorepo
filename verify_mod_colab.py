@@ -4,6 +4,7 @@
 
 import os
 import urllib.request
+import urllib.parse
 import subprocess
 import shutil
 import time
@@ -13,7 +14,8 @@ import glob
 def run_verification():
     print("=== 1. 安装环境 (Installing Environment) ===")
     subprocess.run(["apt-get", "update"], check=True)
-    subprocess.run(["apt-get", "install", "-y", "openjdk-21-jre-headless", "npm"], check=True)
+    subprocess.run(["apt-get", "install", "-y", "openjdk-21-jdk-headless", "npm"], check=True)
+    subprocess.run(["update-ca-certificates", "-f"], check=True)
 
     # 安装 Bazelisk
     print("Installing Bazelisk...")
@@ -23,7 +25,34 @@ def run_verification():
     print("正在编译模组，这可能需要几分钟... (Compiling, please wait...)")
     try:
         # 使用 bazelisk 构建
-        subprocess.run(["bazelisk", "build", "//armorstand:mod_fabric", "--jobs=2"], check=True)
+        java_home = "/usr/lib/jvm/java-21-openjdk-amd64"
+        proxy_url = os.environ.get("HTTPS_PROXY") or os.environ.get("https_proxy")
+        proxy_args = []
+        if proxy_url:
+            proxy = urllib.parse.urlparse(proxy_url)
+            if proxy.hostname and proxy.port:
+                proxy_args = [
+                    f"-Dhttp.proxyHost={proxy.hostname}",
+                    f"-Dhttp.proxyPort={proxy.port}",
+                    f"-Dhttps.proxyHost={proxy.hostname}",
+                    f"-Dhttps.proxyPort={proxy.port}",
+                ]
+        bazel_env = os.environ.copy()
+        bazel_env["JAVA_HOME"] = java_home
+        bazel_env["BAZELISK_JAVA_HOME"] = java_home
+        bazel_env["JAVA_TOOL_OPTIONS"] = (
+            "-Djavax.net.ssl.trustStore=/etc/ssl/certs/java/cacerts "
+            "-Djavax.net.ssl.trustStoreType=PKCS12 "
+            "-Djavax.net.ssl.trustStorePassword=changeit "
+            + " ".join(proxy_args)
+        )
+        subprocess.run(["bazelisk", "shutdown"], env=bazel_env, check=False)
+        subprocess.run(["pkill", "-f", "bazel"], check=False)
+        subprocess.run(
+            ["bazelisk", "build", "//armorstand:mod_fabric", "--jobs=2"],
+            check=True,
+            env=bazel_env,
+        )
     except subprocess.CalledProcessError:
         print("❌ 编译失败 (Compilation Failed)")
         return
@@ -63,7 +92,20 @@ def run_verification():
 
     print("Installing Fabric Server (MC 1.21.1)...")
     # 尝试安装 1.21.1 (如果失败可能是因为模组版本不匹配，但我们会尝试)
-    subprocess.run(["java", "-jar", "fabric-installer.jar", "server", "-mcversion", "1.21.1", "-downloadMinecraft"], check=True)
+    java_args = ["java", "-Djava.net.preferIPv4Stack=true"]
+    if proxy_args:
+        java_args.extend(proxy_args)
+    java_args.extend(
+        [
+            "-jar",
+            "fabric-installer.jar",
+            "server",
+            "-mcversion",
+            "1.21.1",
+            "-downloadMinecraft",
+        ]
+    )
+    subprocess.run(java_args, check=True)
 
     mods_dir = os.path.join(server_dir, "mods")
     os.makedirs(mods_dir, exist_ok=True)
